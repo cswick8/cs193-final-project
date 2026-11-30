@@ -1,19 +1,30 @@
-# cs193-final-project
+# Fantasy Football Start/Sit Predictor
 
-# Project Goal
-Create a football player prediction tool that helps fantasy football managers choose which player to start. 
+A command-line tool that helps fantasy football managers make weekly start/sit decisions by comparing players using live NFL weekly stats from `nflverse` and adjusting projections based on opponent defensive matchups.
 
-# Tech Stack
-Language - Python
-Libraries - Pandas
+## Video Walkthrough
+- **YouTube Link:** [Watch the 3–4 Minute Walkthrough](PASTE_UNLISTED_YOUTUBE_LINK_HERE)
 
-# MVP Scope
-- Get NFL Player info
-- Have two player comparisons
-- Have a simple average of previous scores for each player to determine predicted stats
+## Problem Statement
+Setting a weekly fantasy football lineup often means bouncing between multiple stats sites and guessing how much an opponent's defense actually matters. This tool pulls weekly player performance data into one fast terminal interface, calculates each player's baseline scoring average, and applies a position-specific defensive matchup multiplier to give a clear start/sit recommendation.
 
-# Future
-- Take defense into account
-- Provide some more info on the stats being taken into account
-- Take into account previous injury information
+## Features
+- **Live NFL Stats with Offline Fallback:** Fetches current weekly player stats directly from `nflverse` (no API key required) using `requests` and `pandas`, with automatic fallback to a local `data/nfl_stats.csv` dataset if offline.
+- **Head-to-Head Player Comparison (MVP):** Compares any two players' projected PPR fantasy points, games played, and season high/low range, then recommends who to start.
+- **Opponent Defense Matchup Multiplier (Schedule Feature):** Calculates how many fantasy points an upcoming opponent allows to a specific position relative to the league average, scaling each player's projection up or down accordingly.
+- **Interactive CLI & Player Search:** Case-insensitive player lookup, built-in `search <name>` command, and clean input validation.
+- **Automated Unit Tests:** Offline `unittest` suite verifying player lookups, projections, defense multipliers, and edge cases.
 
+## Project Structure
+```text
+cs193-final-project/
+├── data/
+│   └── nfl_stats.csv       # Local offline fallback dataset
+├── src/
+│   ├── data_loader.py      # Live nflverse fetcher, schema normalization, CSV fallback
+│   ├── predictor.py        # Season averages, defense multiplier, head-to-head logic
+│   └── main.py             # Interactive CLI entry point
+├── tests/
+│   └── test_predictor.py   # Unit tests
+├── requirements.txt        # Python dependencies (pandas, requests)
+└── README.md
