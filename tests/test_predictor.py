@@ -1,15 +1,16 @@
-"""Unit tests for data loading and fantasy point projections."""
+"""Unit tests for data loading, projections, and defense matchup adjustments."""
 
 import unittest
 from src.data_loader import load_stats, get_player_stats
-from src.predictor import calculate_player_projection, compare_players
+from src.predictor import calculate_player_projection, compare_players, get_defense_multiplier
 
 
 class TestFantasyPredictor(unittest.TestCase):
-    """Test core MVP functionality using the local offline CSV dataset."""
+    """Test core MVP and defense matchup functionality using the local offline CSV."""
 
     @classmethod
     def setUpClass(cls) -> None:
+        # Use local CSV so unit tests run fast and deterministically without network access
         cls.df = load_stats("data/nfl_stats.csv", use_online=False)
 
     def test_case_insensitive_lookup(self) -> None:
@@ -29,6 +30,15 @@ class TestFantasyPredictor(unittest.TestCase):
         result = compare_players(self.df, "Josh Allen", "Dak Prescott")
         self.assertEqual(result["recommended"], "Josh Allen")
         self.assertAlmostEqual(result["point_difference"], 3.2, places=2)
+
+    def test_defense_multiplier_changes_projection(self) -> None:
+        mult = get_defense_multiplier(self.df, "QB", "ARI")
+        self.assertGreater(mult, 1.0)
+        proj = calculate_player_projection(self.df, "Dak Prescott", opponent="ARI")
+        self.assertGreater(proj["projected_points"], proj["base_average"])
+
+    def test_unknown_opponent_returns_neutral_multiplier(self) -> None:
+        self.assertEqual(get_defense_multiplier(self.df, "QB", "FAKE"), 1.0)
 
 
 if __name__ == "__main__":
