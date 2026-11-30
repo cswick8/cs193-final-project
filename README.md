@@ -3,7 +3,7 @@
 A command-line tool that helps fantasy football managers make weekly start/sit decisions by comparing players using live NFL weekly stats from `nflverse` and adjusting projections based on opponent defensive matchups.
 
 ## Video Walkthrough
-- **YouTube Link:** [Watch the 3–4 Minute Walkthrough](PASTE_UNLISTED_YOUTUBE_LINK_HERE)
+- **YouTube Link:** [Watch the 3–4 Minute Walkthrough]((https://youtu.be/7d9nkWniSGM?si=p7fU7WHjo0iImx1p))
 
 ## Problem Statement
 Setting a weekly fantasy football lineup often means bouncing between multiple stats sites and guessing how much an opponent's defense actually matters. This tool pulls weekly player performance data into one fast terminal interface, calculates each player's baseline scoring average, and applies a position-specific defensive matchup multiplier to give a clear start/sit recommendation.
