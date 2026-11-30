@@ -1,7 +1,9 @@
 """Data loading and player lookup utilities for NFL fantasy stats."""
 
+import io
 from pathlib import Path
 import pandas as pd
+import requests
 
 NFLVERSE_URLS = [
     "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_2026.csv",
@@ -58,7 +60,10 @@ def load_stats(filepath: str = "data/nfl_stats.csv", use_online: bool = True) ->
     if use_online:
         for url in NFLVERSE_URLS:
             try:
-                raw_df = pd.read_csv(url, low_memory=False)
+                # Use requests instead of urllib to avoid macOS SSL certificate errors
+                response = requests.get(url, timeout=10)
+                response.raise_for_status()
+                raw_df = pd.read_csv(io.StringIO(response.text), low_memory=False)
                 if not raw_df.empty:
                     return _normalize_nflverse(raw_df)
             except Exception:
