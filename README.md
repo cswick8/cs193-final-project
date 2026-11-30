@@ -28,3 +28,12 @@ cs193-final-project/
 │   └── test_predictor.py   # Unit tests
 ├── requirements.txt        # Python dependencies (pandas, requests)
 └── README.md
+
+Roadmap (What's Next)
+Recency Weighting: Weight a player's last 3–4 games more heavily than early-season games to capture hot/cold streaks.
+
+Injury & Weather Integration: Pull weekly injury designations (Questionable/Doubtful/Out) and stadium weather conditions.
+
+Multi-Player & Full Roster Mode: Recommend an entire optimal starting lineup instead of just 1-on-1 comparisons.
+
+Web Interface: Wrap the prediction engine in a lightweight web UI (e.g., Flask or Streamlit) with player stat charts.
