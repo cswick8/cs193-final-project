@@ -5,23 +5,34 @@ from src.data_loader import load_stats, list_available_players
 from src.predictor import compare_players
 
 
+def _format_player_line(player: dict) -> str:
+    """Format a single player's projection summary, including defense matchup if provided."""
+    matchup_info = ""
+    if player["opponent"]:
+        matchup_info = f" | vs {player['opponent']} (x{player['defense_multiplier']:.2f})"
+    return (
+        f"  {player['player_name']:<20} | Proj: {player['projected_points']:>5.2f} pts "
+        f"(Base: {player['base_average']:.2f}, GP: {player['games_played']}){matchup_info}"
+    )
+
+
 def _print_comparison(result: dict) -> None:
     """Format and display a side-by-side player comparison."""
     p1 = result["player_one"]
     p2 = result["player_two"]
 
-    print("\n" + "=" * 54)
+    print("\n" + "=" * 72)
     print(f"  {p1['player_name']} ({p1['position']}, {p1['team']}) vs. {p2['player_name']} ({p2['position']}, {p2['team']})")
-    print("=" * 54)
-    print(f"  {p1['player_name']:<22} | Avg: {p1['projected_points']:>5.2f} pts (High: {p1['high']:.1f}, Low: {p1['low']:.1f}, GP: {p1['games_played']})")
-    print(f"  {p2['player_name']:<22} | Avg: {p2['projected_points']:>5.2f} pts (High: {p2['high']:.1f}, Low: {p2['low']:.1f}, GP: {p2['games_played']})")
-    print("-" * 54)
+    print("=" * 72)
+    print(_format_player_line(p1))
+    print(_format_player_line(p2))
+    print("-" * 72)
 
     if result["recommended"] == "Tie":
-        print("  Recommendation: Both are good starts, pick your favorite.")
+        print("  Recommendation: Dead heat! Go with your gut.")
     else:
         print(f"  Recommendation: START {result['recommended']} (+{result['point_difference']:.2f} projected pts)")
-    print("=" * 54 + "\n")
+    print("=" * 72 + "\n")
 
 
 def _search_players(df, query: str) -> list[str]:
@@ -42,7 +53,7 @@ def main() -> None:
         sys.exit(1)
 
     print(f"Loaded {len(df):,} weekly stat lines across {df['player_name'].nunique():,} players.")
-    print("Commands: enter two player names to compare, type 'search <name>' to look up players, or 'quit' to exit.\n")
+    print("Commands: enter two player names to compare, 'search <name>' to look up players, or 'quit' to exit.\n")
 
     while True:
         try:
@@ -69,7 +80,9 @@ def main() -> None:
             continue
 
         try:
+            opp_one = input("Player 1 opponent team abbr (optional, e.g. BAL, or press Enter to skip): ").strip()
             second_input = input("Player 2: ").strip()
+            opp_two = input("Player 2 opponent team abbr (optional, e.g. CLE, or press Enter to skip): ").strip()
         except (KeyboardInterrupt, EOFError):
             print("\nGoodbye!")
             break
@@ -83,7 +96,7 @@ def main() -> None:
             continue
 
         try:
-            result = compare_players(df, first_input, second_input)
+            result = compare_players(df, first_input, second_input, opp_one or None, opp_two or None)
             _print_comparison(result)
         except ValueError as err:
             print(f"\n{err} Tip: use 'search <last name>' to check exact spelling.\n")
